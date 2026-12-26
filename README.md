@@ -73,19 +73,21 @@ Fault conditions stop the core rather than continuing with undefined results.
 ```text
 .
 |-- rtl/                     Processor stages, cores, divider, FPGA wrapper
-|-- tb/                      Self-checking Verilog testbenches
+|-- tb/                      Self-checking benches and compliance harness
 |-- asm/                     RISC-V assembly programs
 |-- mem/                     Hex instruction images loaded by the RTL
 |-- tools/
 |   |-- assemble.py          Two-pass RV32I/RV32M assembler
+|   |-- bin_to_mem.py        Bare-metal binary to $readmemh image converter
 |   |-- test_runner.py       Builds and runs the RTL regression suite
-|   |-- run.py               Interactive assembly, simulation, and GTKWave runner
+|   `-- run.py               Interactive assembly, simulation, and GTKWave runner
 |-- docs/
 |   |-- FPGA_GUIDE.md        FPGA and memory-map integration guide
-|   |-- ARCHITECTURE ...png  Pipeline architecture diagram
+|   |-- RISCV_COMPLIANCE.md  RV32IM architectural test integration guide
+|   `-- ARCHITECTURE ...png  Pipeline architecture diagram
 |-- README.md
 |-- LICENSE
-|-- .gitignore
+`-- .gitignore
 ```
 
 ## Getting started
@@ -122,6 +124,15 @@ python tools/test_runner.py
 
 The runner creates the `build/` directory, compiles each registered testbench
 with Verilog-2001 support, runs it with `vvp`, and reports a pass/fail summary.
+Each testbench also writes a VCD waveform from its top-level scope to the
+repository root.
+
+### RV32IM architectural compliance
+
+See [docs/RISCV_COMPLIANCE.md](docs/RISCV_COMPLIANCE.md) for the official
+RISC-V ACT4 setup, bare-metal compiler/linker flow, ELF-to-memory conversion,
+simulation harness, signature capture, and known unsupported architectural
+features. The existing directed regressions are not compliance certification.
 
 ### Run an interactive quick test
 

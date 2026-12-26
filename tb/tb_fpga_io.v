@@ -25,6 +25,8 @@ module tb_fpga_io;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_fpga_io.vcd");
+        $dumpvars(0, tb_fpga_io);
         clk = 0;
         reset_n = 0;
         switches = 8'h5A;

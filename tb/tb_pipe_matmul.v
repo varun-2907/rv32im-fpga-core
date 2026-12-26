@@ -25,6 +25,8 @@ module tb_pipe_matmul;
     endtask
 
     initial begin
+        $dumpfile("tb_pipe_matmul.vcd");
+        $dumpvars(0, tb_pipe_matmul);
         errors = 0;
         clk = 0;
         rst = 1;

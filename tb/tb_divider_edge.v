@@ -59,6 +59,8 @@ module tb_divider_edge;
     endtask
 
     initial begin
+        $dumpfile("tb_divider_edge.vcd");
+        $dumpvars(0, tb_divider_edge);
         clk = 0;
         rst = 1;
         cancel = 0;

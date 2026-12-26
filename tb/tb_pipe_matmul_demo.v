@@ -64,6 +64,8 @@ module tb_pipe_matmul_demo;
     endtask
 
     initial begin
+        $dumpfile("tb_pipe_matmul_demo.vcd");
+        $dumpvars(0, tb_pipe_matmul_demo);
         errors = 0;
         led_updates = 0;
         last_leds = 8'd0;

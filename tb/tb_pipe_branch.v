@@ -6,6 +6,8 @@ module tb_pipe_branch;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_pipe_branch.vcd");
+        $dumpvars(0, tb_pipe_branch);
         clk = 0; rst = 1;
         @(negedge clk); rst = 0;
         repeat (100) @(negedge clk);

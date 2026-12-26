@@ -5,6 +5,8 @@ module tb_pipe_nohazard;
     riscv_pipe #(.MEM_FILE("mem/nohazard_test.mem")) dut (.clk(clk), .rst(rst));
     always #5 clk = ~clk;
     initial begin
+        $dumpfile("tb_pipe_nohazard.vcd");
+        $dumpvars(0, tb_pipe_nohazard);
         clk = 0; rst = 1;
         @(negedge clk); rst = 0;
         repeat (25) @(negedge clk);

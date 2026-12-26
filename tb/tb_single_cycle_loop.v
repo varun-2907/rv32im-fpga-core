@@ -6,6 +6,8 @@ module tb_single_cycle_loop;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_single_cycle_loop.vcd");
+        $dumpvars(0, tb_single_cycle_loop);
         clk = 0;
         rst = 1;
         @(negedge clk);

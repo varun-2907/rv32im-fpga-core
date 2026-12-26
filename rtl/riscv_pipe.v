@@ -3,7 +3,8 @@
 module riscv_pipe #(
     parameter MEM_FILE = "mem/program_top.mem", // Instruction-memory filename loaded by the fetch stage.
     parameter IMEM_DEPTH = 256,             // Number of 32-bit words available in instruction memory.
-    parameter DMEM_DEPTH = 256              // Number of 32-bit words available in data memory.
+    parameter DMEM_DEPTH = 256,             // Number of 32-bit words available in data memory.
+    parameter DMEM_FILE = ""                 // Optional data-memory initialization image.
 )(
     input wire clk,          // Shared pipeline clock.
     input wire rst,          // Active-high reset that clears pipeline state.
@@ -409,7 +410,8 @@ module riscv_pipe #(
     wire [31:0] ReadData_M; // Value read by the memory stage or MMIO switch register.
 
     memory_stage #(
-        .MEM_DEPTH(DMEM_DEPTH)
+        .MEM_DEPTH(DMEM_DEPTH),
+        .MEM_FILE(DMEM_FILE)
     ) u_memory (
         .clk_M(clk),                    // Memory-stage clock.
         .rst_M(rst),                    // Clears memory-mapped LEDs on reset.

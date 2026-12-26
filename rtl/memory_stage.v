@@ -1,7 +1,8 @@
 `timescale 1ns/1ps
 // Handle byte-addressable memory accesses and the FPGA LED and switch registers.
 module memory_stage #(
-    parameter MEM_DEPTH = 256 // Number of words in data memory.
+    parameter MEM_DEPTH = 256, // Number of words in data memory.
+    parameter MEM_FILE = "" // Optional initialization image for simulation.
 )(
     input  wire        clk_M,       // Memory-stage clock.
     input  wire        rst_M,       // Resets LEDs and state.
@@ -26,6 +27,8 @@ module memory_stage #(
     initial begin
         for (k = 0; k < MEM_DEPTH; k = k + 1)
             dmem[k] = 32'd0;
+        if (MEM_FILE != "")
+            $readmemh(MEM_FILE, dmem);
     end
 
     wire [29:0] word_addr = ALUResult_M[31:2]; // Word index derived from the byte address.

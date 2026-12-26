@@ -22,6 +22,8 @@ module tb_reset;
     endtask
 
     initial begin
+        $dumpfile("tb_reset.vcd");
+        $dumpvars(0, tb_reset);
         clk = 0;
         rst = 1;
         errors = 0;

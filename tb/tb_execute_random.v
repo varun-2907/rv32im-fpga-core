@@ -82,6 +82,8 @@ module tb_execute_random;
     endtask
 
     initial begin
+        $dumpfile("tb_execute_random.vcd");
+        $dumpvars(0, tb_execute_random);
         errors = 0;
         lfsr = 32'h1bad_f00d;
         RS1Data_E = 0;

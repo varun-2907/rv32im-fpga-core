@@ -6,6 +6,8 @@ module tb_pipe_load;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_pipe_load.vcd");
+        $dumpvars(0, tb_pipe_load);
         clk = 0; rst = 1;
         @(negedge clk); rst = 0;
         repeat (25) @(negedge clk);

@@ -19,6 +19,8 @@ module tb_pipe_rv32im;
     endtask
 
     initial begin
+        $dumpfile("tb_pipe_rv32im.vcd");
+        $dumpvars(0, tb_pipe_rv32im);
         errors = 0;
         clk = 0;
         rst = 1;

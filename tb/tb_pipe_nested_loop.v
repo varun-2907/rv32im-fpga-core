@@ -14,6 +14,8 @@ module tb_pipe_nested_loop;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_pipe_nested_loop.vcd");
+        $dumpvars(0, tb_pipe_nested_loop);
         clk = 0;
         rst = 1;
         @(negedge clk);

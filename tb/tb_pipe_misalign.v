@@ -10,6 +10,8 @@ module tb_pipe_misalign;
     always #5 clk = ~clk;
 
     initial begin
+        $dumpfile("tb_pipe_misalign.vcd");
+        $dumpvars(0, tb_pipe_misalign);
         clk = 0;
         rst = 1;
         @(negedge clk);

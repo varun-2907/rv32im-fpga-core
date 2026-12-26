@@ -23,6 +23,8 @@ module tb_boundary;
     endtask
 
     initial begin
+        $dumpfile("tb_boundary.vcd");
+        $dumpvars(0, tb_boundary);
         clk = 0;
         rst = 1;
         errors = 0;
