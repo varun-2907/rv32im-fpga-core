@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Five-stage RV32IM pipeline with forwarding, division, stalls, MMIO, and branch flushing.
 module riscv_pipe #(
-    parameter MEM_FILE = "program_top.mem", // Instruction-memory filename loaded by the fetch stage.
+    parameter MEM_FILE = "mem/program_top.mem", // Instruction-memory filename loaded by the fetch stage.
     parameter IMEM_DEPTH = 256,             // Number of 32-bit words available in instruction memory.
     parameter DMEM_DEPTH = 256              // Number of 32-bit words available in data memory.
 )(

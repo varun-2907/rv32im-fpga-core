@@ -9,18 +9,19 @@ import os
 import assemble  # assemble.py must be in the same folder
 
 VERILOG_FILES = [ # RTL and testbench files needed for the interactive simulation.
-    "riscv_top.v", "fetch.v", "decode.v", "execute.v", "memory_stage.v",
-    "writeback.v", "rv32m_divider.v", "tb_quick.v",
+    "rtl/riscv_top.v", "rtl/fetch.v", "rtl/decode.v", "rtl/execute.v",
+    "rtl/memory_stage.v", "rtl/writeback.v", "rtl/rv32m_divider.v",
+    "tb/tb_quick.v",
 ]
 
 def main(): # Collects assembly, assembles it, compiles, simulates, and opens the waveform.
-    here = os.path.dirname(os.path.abspath(__file__)) or "." # Folder containing this script.
-    os.chdir(here)
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) # Repository root.
+    os.chdir(root)
 
     missing = [f for f in VERILOG_FILES if not os.path.exists(f)] # Files required before compilation.
     if missing:
         print(f"ERROR: missing required file(s) in this folder: {missing}")
-        print("Make sure run.py sits in the same folder as all the stage .v files.")
+        print("Check that the rtl/ and tb/ source files are present.")
         sys.exit(1)
 
     print("Type your RISC-V assembly below, one instruction per line.")
@@ -41,7 +42,7 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
         print("No instructions entered -- nothing to do.")
         sys.exit(1)
 
-    with open("quick_program.asm", "w") as f:
+    with open(os.path.join("asm", "quick_program.asm"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
     print("\n----- ASSEMBLING -----")
@@ -51,7 +52,7 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
         print(f"ASSEMBLY ERROR: {e}")
         sys.exit(1)
 
-    with open("quick_program.mem", "w") as f:
+    with open(os.path.join("mem", "quick_program.mem"), "w") as f:
         for line, instr in machine_code:
             f.write(f"{instr:08X}\n")
         for _ in range(max(0, 256 - len(machine_code))):
@@ -59,7 +60,7 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
 
     for line, instr in machine_code:
         print(f"  {instr:08X}   {line}")
-    print(f"-> wrote quick_program.mem ({len(machine_code)} instructions)")
+    print(f"-> wrote mem/quick_program.mem ({len(machine_code)} instructions)")
 
     print("\n----- COMPILING -----")
     compile_cmd = ["iverilog", "-g2001", "-o", "quick_sim.vvp"] + VERILOG_FILES
@@ -102,16 +103,18 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
         input("Press Enter here once you're done looking at it...")
     except KeyboardInterrupt:
         print("\nStopped waiting for GTKWave. Simulation completed successfully.")
-        print("Keeping quick_program.asm, quick_program.mem, and quick_program.vcd.")
+        print("Keeping asm/quick_program.asm, mem/quick_program.mem, and quick_program.vcd.")
         return
 
     print("\nWaveform closed.")
-    answer = input("Flush this run's quick_program.asm / .mem / .vcd before the next test? [y/n]: ").strip().lower()
+    answer = input("Flush this run's asm/quick_program.asm, mem/quick_program.mem, and .vcd before the next test? [y/n]: ").strip().lower()
     if answer == "y":
-        for fname in ("quick_program.asm", "quick_program.mem", "quick_program.vcd"):
+        for fname in (os.path.join("asm", "quick_program.asm"),
+                      os.path.join("mem", "quick_program.mem"),
+                      "quick_program.vcd"):
             if os.path.exists(fname):
                 os.remove(fname)
-        print("Flushed. Ready for a fresh run -- just run 'python run.py' again.")
+        print("Flushed. Ready for a fresh run -- just run 'python tools/run.py' again.")
     else:
         print("Kept as-is. Note: running again will overwrite these same filenames.")
 

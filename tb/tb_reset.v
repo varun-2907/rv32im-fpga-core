@@ -4,7 +4,7 @@ module tb_reset;
     reg rst;        // Reset signal under test.
     integer errors; // Count of failed reset checks.
 
-    riscv_pipe #(.MEM_FILE("halt_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/halt_test.mem")) dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted()
     );

@@ -4,7 +4,7 @@ module tb_boundary;
     reg rst;        // Boundary-test reset.
     integer errors; // Count of failed register checks.
 
-    riscv_pipe #(.MEM_FILE("boundary_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/boundary_test.mem")) dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted()
     );

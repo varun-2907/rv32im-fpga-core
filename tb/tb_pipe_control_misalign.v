@@ -5,11 +5,11 @@ module tb_pipe_control_misalign;
     wire jump_halted;        // HALT status of the jump-misalignment core.
     wire branch_halted;      // HALT status of the branch-misalignment core.
 
-    riscv_pipe #(.MEM_FILE("misalign_jump_test.mem")) jump_dut (
+    riscv_pipe #(.MEM_FILE("mem/misalign_jump_test.mem")) jump_dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted(jump_halted)
     );
-    riscv_pipe #(.MEM_FILE("misalign_branch_test.mem")) branch_dut (
+    riscv_pipe #(.MEM_FILE("mem/misalign_branch_test.mem")) branch_dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted(branch_halted)
     );

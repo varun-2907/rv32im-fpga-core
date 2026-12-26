@@ -6,42 +6,42 @@ import sys
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parent # Project directory containing RTL and testbenches.
+ROOT = Path(__file__).resolve().parent.parent # Repository root.
 BUILD = ROOT / "build"                # Directory for compiled simulator executables.
 CORE_SOURCES = [                      # Files shared by individual stage tests.
-    "fetch.v", "decode.v", "execute.v", "memory_stage.v",
-    "writeback.v", "rv32m_divider.v",
+    "rtl/fetch.v", "rtl/decode.v", "rtl/execute.v", "rtl/memory_stage.v",
+    "rtl/writeback.v", "rtl/rv32m_divider.v",
 ]
-PIPELINE_SOURCES = ["riscv_pipe.v", *CORE_SOURCES] # RTL needed for pipeline tests.
-TOP_SOURCES = ["riscv_top.v", "rv32im_fpga_top.v", "clock_control.v", *PIPELINE_SOURCES] # RTL needed for top-level tests.
+PIPELINE_SOURCES = ["rtl/riscv_pipe.v", *CORE_SOURCES] # RTL needed for pipeline tests.
+TOP_SOURCES = ["rtl/riscv_top.v", "rtl/rv32im_fpga_top.v", "rtl/clock_control.v", *PIPELINE_SOURCES] # RTL needed for top-level tests.
 
 TESTS = { # Testbench names mapped to their testbench and required source files.
-    "decode": ("tb_decode.v", CORE_SOURCES),
-    "execute": ("tb_execute.v", CORE_SOURCES),
-    "memory": ("tb_memory_stage.v", CORE_SOURCES),
-    "fetch": ("tb_fetch.v", CORE_SOURCES),
-    "writeback": ("tb_writeback.v", CORE_SOURCES),
-    "pipeline_branch": ("tb_pipe_branch.v", PIPELINE_SOURCES),
-    "pipeline_hazard": ("tb_pipe_hazard.v", PIPELINE_SOURCES),
-    "pipeline_no_hazard": ("tb_pipe_nohazard.v", PIPELINE_SOURCES),
-    "pipeline_load": ("tb_pipe_load.v", PIPELINE_SOURCES),
-    "pipeline_control_misalign": ("tb_pipe_control_misalign.v", PIPELINE_SOURCES),
-    "pipeline_misalign": ("tb_pipe_misalign.v", PIPELINE_SOURCES),
-    "pipeline_halt": ("tb_pipe_halt.v", PIPELINE_SOURCES),
-    "pipeline_rv32im": ("tb_pipe_rv32im.v", PIPELINE_SOURCES),
-    "fpga_io": ("tb_fpga_io.v", TOP_SOURCES),
-    "single_cycle_smoke": ("tb_riscv_top_smoke.v", TOP_SOURCES),
-    "single_cycle": ("tb_riscv_top.v", TOP_SOURCES),
-    "quick": ("tb_quick.v", TOP_SOURCES),
-    "single_cycle_loop": ("tb_single_cycle_loop.v", TOP_SOURCES),
-    "divider_edge": ("tb_divider_edge.v", ["rv32m_divider.v"]),
-    "pipeline_boundary": ("tb_boundary.v", PIPELINE_SOURCES),
-    "pipeline_reset": ("tb_reset.v", PIPELINE_SOURCES),
-    "execute_random": ("tb_execute_random.v", CORE_SOURCES),
-    "nested_loop": ("tb_pipe_nested_loop.v", PIPELINE_SOURCES),
-    "pipeline_matmul": ("tb_pipe_matmul.v", PIPELINE_SOURCES),
-    "pipeline_matmul_demo": ("tb_pipe_matmul_demo.v", PIPELINE_SOURCES),
-    "clock_control": ("tb_clock_control.v", ["clock_control.v"]),
+    "decode": ("tb/tb_decode.v", CORE_SOURCES),
+    "execute": ("tb/tb_execute.v", CORE_SOURCES),
+    "memory": ("tb/tb_memory_stage.v", CORE_SOURCES),
+    "fetch": ("tb/tb_fetch.v", CORE_SOURCES),
+    "writeback": ("tb/tb_writeback.v", CORE_SOURCES),
+    "pipeline_branch": ("tb/tb_pipe_branch.v", PIPELINE_SOURCES),
+    "pipeline_hazard": ("tb/tb_pipe_hazard.v", PIPELINE_SOURCES),
+    "pipeline_no_hazard": ("tb/tb_pipe_nohazard.v", PIPELINE_SOURCES),
+    "pipeline_load": ("tb/tb_pipe_load.v", PIPELINE_SOURCES),
+    "pipeline_control_misalign": ("tb/tb_pipe_control_misalign.v", PIPELINE_SOURCES),
+    "pipeline_misalign": ("tb/tb_pipe_misalign.v", PIPELINE_SOURCES),
+    "pipeline_halt": ("tb/tb_pipe_halt.v", PIPELINE_SOURCES),
+    "pipeline_rv32im": ("tb/tb_pipe_rv32im.v", PIPELINE_SOURCES),
+    "fpga_io": ("tb/tb_fpga_io.v", TOP_SOURCES),
+    "single_cycle_smoke": ("tb/tb_riscv_top_smoke.v", TOP_SOURCES),
+    "single_cycle": ("tb/tb_riscv_top.v", TOP_SOURCES),
+    "quick": ("tb/tb_quick.v", TOP_SOURCES),
+    "single_cycle_loop": ("tb/tb_single_cycle_loop.v", TOP_SOURCES),
+    "divider_edge": ("tb/tb_divider_edge.v", ["rtl/rv32m_divider.v"]),
+    "pipeline_boundary": ("tb/tb_boundary.v", PIPELINE_SOURCES),
+    "pipeline_reset": ("tb/tb_reset.v", PIPELINE_SOURCES),
+    "execute_random": ("tb/tb_execute_random.v", CORE_SOURCES),
+    "nested_loop": ("tb/tb_pipe_nested_loop.v", PIPELINE_SOURCES),
+    "pipeline_matmul": ("tb/tb_pipe_matmul.v", PIPELINE_SOURCES),
+    "pipeline_matmul_demo": ("tb/tb_pipe_matmul_demo.v", PIPELINE_SOURCES),
+    "clock_control": ("tb/tb_clock_control.v", ["rtl/clock_control.v"]),
 }
 
 

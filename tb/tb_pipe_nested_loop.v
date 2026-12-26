@@ -4,7 +4,7 @@ module tb_pipe_nested_loop;
     reg rst;     // Pipeline reset.
     wire halted; // Indicates the nested-loop program stopped.
 
-    riscv_pipe #(.MEM_FILE("nested_loop_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/nested_loop_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .switches(8'd0),

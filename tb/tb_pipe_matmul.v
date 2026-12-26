@@ -3,7 +3,7 @@ module tb_pipe_matmul;
     reg clk;
     reg rst;
     integer errors;
-    riscv_pipe #(.MEM_FILE("matmul_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/matmul_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .switches(8'd0),

@@ -9,9 +9,9 @@ forwarding, load-use stalls, branch/jump flushing, and a multicycle divider.
 data-memory accesses stop the core and assert `core_halted`; this project does
 not implement machine-mode trap CSRs or a privileged architecture.
 
-The generic top is `rv32im_fpga_top` in `rv32im_fpga_top.v`. It has no
+The generic top is `rv32im_fpga_top` in `rtl/rv32im_fpga_top.v`. It has no
 board-specific pin assignments because the FPGA board has not been selected.
-Its default program, `fpga_demo.mem`, transmits `A` once and mirrors the
+Its default program, `mem/fpga_demo.mem`, transmits `A` once and mirrors the
 switch inputs to the LEDs.
 
 ## Supported instructions
@@ -67,16 +67,16 @@ supports byte, halfword, and word operations.
 
 1. Create a Vivado RTL project for the exact FPGA part on your board.
 2. Add these design sources:
-   - `rv32im_fpga_top.v`
-   - `clock_control.v`
-   - `riscv_pipe.v`
-   - `fetch.v`
-   - `decode.v`
-   - `execute.v`
-   - `memory_stage.v`
-   - `writeback.v`
-   - `rv32m_divider.v`
-3. Add `fpga_demo.mem` as a project source and make sure the path
+   - `rtl/rv32im_fpga_top.v`
+   - `rtl/clock_control.v`
+   - `rtl/riscv_pipe.v`
+   - `rtl/fetch.v`
+   - `rtl/decode.v`
+   - `rtl/execute.v`
+   - `rtl/memory_stage.v`
+   - `rtl/writeback.v`
+   - `rtl/rv32m_divider.v`
+3. Add `mem/fpga_demo.mem` as a project source and make sure the path
    used by `$readmemh` resolves during synthesis and implementation.
 4. Set `rv32im_fpga_top` as the top module.
 5. Use the demo memory image, or set `PROGRAM_FILE` to match the project.
@@ -100,11 +100,11 @@ so synthesis, timing closure, and bitstream generation remain unverified.
 The included assembler accepts the supported mnemonics and ABI register names:
 
 ```powershell
-python assemble.py my_program.asm program.mem
+python tools/assemble.py asm/my_program.asm mem/program.mem
 ```
 
 The assembler emits one 32-bit hexadecimal instruction per line. Copy/update
-`program.mem` in the Vivado project and rerun implementation to load a new
+`mem/program.mem` in the Vivado project and rerun implementation to load a new
 program.
 
 Example LED output program:
@@ -123,10 +123,10 @@ This sends ASCII `A`.
 Run all directed RTL regressions from the project directory:
 
 ```powershell
-python test_runner.py
+python tools/test_runner.py
 ```
 
-The runner compiles and executes all 25 testbenches and writes executables
+The runner compiles and executes all 26 testbenches and writes executables
 under `build/`, including reset, randomized ALU, divider cancel/reset,
 and directed pipeline/FPGA I/O checks. Individual test commands remain useful
 for focused debugging:
@@ -134,14 +134,14 @@ for focused debugging:
 From PowerShell in the project directory:
 
 ```powershell
-python assemble.py rv32im_test.asm rv32im_test.mem
-iverilog -g2001 -s tb_pipe_rv32im -o pipe_rv32im_check.vvp riscv_pipe.v fetch.v decode.v execute.v memory_stage.v writeback.v rv32m_divider.v tb_pipe_rv32im.v
+python tools/assemble.py asm/rv32im_test.asm mem/rv32im_test.mem
+iverilog -g2001 -s tb_pipe_rv32im -o pipe_rv32im_check.vvp rtl/riscv_pipe.v rtl/fetch.v rtl/decode.v rtl/execute.v rtl/memory_stage.v rtl/writeback.v rtl/rv32m_divider.v tb/tb_pipe_rv32im.v
 vvp pipe_rv32im_check.vvp
 ```
 
 The test checks integer arithmetic, M-extension operations (including divide
 by zero and signed overflow), branches, jumps, and byte/halfword memory
-operations. `tb_fpga_io.v` separately checks memory-mapped switches/LEDs.
+operations. `tb/tb_fpga_io.v` separately checks memory-mapped switches/LEDs.
 
 Short `$readmemh` test files can produce an Icarus warning that the file has
 fewer words than the memory depth. The memory is initialized before loading;

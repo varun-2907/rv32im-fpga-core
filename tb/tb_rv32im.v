@@ -1,9 +1,9 @@
 `timescale 1ns/1ps
-module tb_pipe_rv32im;
-    reg clk;        // Pipeline clock.
-    reg rst;        // Pipeline reset.
-    integer errors; // Count of failed RV32IM pipeline checks.
-    riscv_pipe #(.MEM_FILE("rv32im_test.mem")) dut (.clk(clk), .rst(rst));
+module tb_rv32im;
+    reg clk;        // RV32IM test clock.
+    reg rst;        // RV32IM test reset.
+    integer errors; // Count of failed register or memory checks.
+    riscv_top #(.MEM_FILE("mem/rv32im_test.mem")) dut (.clk(clk), .rst(rst));
     always #5 clk = ~clk;
 
     task check_reg;
@@ -24,7 +24,7 @@ module tb_pipe_rv32im;
         rst = 1;
         @(negedge clk);
         rst = 0;
-        repeat (300) @(negedge clk);
+        repeat (70) @(negedge clk);
 
         check_reg(3, 32'd5);
         check_reg(4, 32'd1);
@@ -57,9 +57,9 @@ module tb_pipe_rv32im;
         end
 
         if (errors == 0)
-            $display("PASS: pipelined RV32IM arithmetic, branches, jumps, and memory");
+            $display("PASS: RV32IM arithmetic, branches, jumps, and byte/halfword memory");
         else
-            $display("FAIL: %0d pipelined RV32IM test(s) failed", errors);
+            $display("FAIL: %0d RV32IM test(s) failed", errors);
         $finish;
     end
 endmodule

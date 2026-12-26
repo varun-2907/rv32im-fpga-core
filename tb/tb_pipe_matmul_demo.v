@@ -7,7 +7,7 @@ module tb_pipe_matmul_demo;
     integer led_updates;
     reg [7:0] last_leds;
 
-    riscv_pipe #(.MEM_FILE("matmul_demo.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/matmul_demo.mem")) dut (
         .clk(clk),
         .rst(rst),
         .switches(8'd0),

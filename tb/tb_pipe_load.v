@@ -2,7 +2,7 @@
 module tb_pipe_load;
     reg clk; // Pipeline clock.
     reg rst; // Pipeline reset.
-    riscv_pipe #(.MEM_FILE("load_test.mem")) dut (.clk(clk), .rst(rst));
+    riscv_pipe #(.MEM_FILE("mem/load_test.mem")) dut (.clk(clk), .rst(rst));
     always #5 clk = ~clk;
 
     initial begin

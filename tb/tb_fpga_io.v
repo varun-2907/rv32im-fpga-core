@@ -7,7 +7,7 @@ module tb_fpga_io;
     integer errors;     // Count of failed FPGA I/O checks.
 
     rv32im_fpga_top #(
-        .PROGRAM_FILE("fpga_io_test.mem"),
+        .PROGRAM_FILE("mem/fpga_io_test.mem"),
         .IMEM_DEPTH(64),
         .DMEM_DEPTH(64),
         .BOARD_CLK_HZ(100),

@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Connect the processor stages in one clock cycle for the single-cycle implementation.
 module riscv_top #(
-    parameter MEM_FILE = "program_top.mem" // Instruction image for the fetch stage.
+    parameter MEM_FILE = "mem/program_top.mem" // Instruction image for the fetch stage.
 )(
     input wire clk,  // Single-cycle clock.
     input wire rst,  // Active-high reset.

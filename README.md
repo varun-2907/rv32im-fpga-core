@@ -24,13 +24,13 @@ The pipelined core is divided into five stages:
 5. **Writeback** writes the final ALU, load, multiplication/division, or link
    result to the register file.
 
-The RTL is organized across `fetch.v`, `decode.v`, `execute.v`,
-`memory_stage.v`, `writeback.v`, and `riscv_pipe.v`. Data forwarding resolves
-eligible register dependencies, load-use hazards introduce pipeline stalls,
-and taken branches or jumps flush incorrectly fetched instructions. Fault
-conditions stop the core rather than continuing with undefined results.
+The RTL is organized across `rtl/fetch.v`, `rtl/decode.v`, `rtl/execute.v`,
+`rtl/memory_stage.v`, `rtl/writeback.v`, and `rtl/riscv_pipe.v`. Data forwarding
+resolves eligible register dependencies, load-use hazards introduce pipeline
+stalls, and taken branches or jumps flush incorrectly fetched instructions.
+Fault conditions stop the core rather than continuing with undefined results.
 
-![RV32IM pipeline architecture diagram](ARCHITECTURE%20OF%20RISC%20V_FIG_1.png)
+![RV32IM pipeline architecture diagram](docs/ARCHITECTURE%20OF%20RISC%20V_FIG_1.png)
 
 ## Features
 
@@ -58,35 +58,34 @@ conditions stop the core rather than continuing with undefined results.
 - Misaligned-access detection
 - Illegal-instruction detection
 - Memory-mapped LED output and switch input
-- Board-level wrapper in `rv32im_fpga_top.v`
+- Board-level wrapper in `rtl/rv32im_fpga_top.v`
 
 ### Tooling
 
-- Two-pass Python assembler for labels and branch/jump offsets
+- Two-pass Python assembler in `tools/assemble.py` for labels and branch/jump offsets
 - Generated hex files consumed by Verilog `$readmemh`
-- Automated build-and-run regression runner
-- Interactive terminal-to-waveform runner
-- Single-cycle `riscv_top.v` reference implementation alongside the pipeline
+- Automated build-and-run regression runner in `tools/test_runner.py`
+- Interactive terminal-to-waveform runner in `tools/run.py`
+- Single-cycle `rtl/riscv_top.v` reference implementation alongside the pipeline
 
 ## Repository structure
 
 ```text
 .
-|-- fetch.v                  Fetch stage and instruction-memory interface
-|-- decode.v                 Decode logic and register-file read
-|-- execute.v                ALU, branches, jumps, and execute results
-|-- memory_stage.v           Data memory and memory-mapped I/O
-|-- writeback.v              Register-file writeback
-|-- riscv_pipe.v             Pipelined core integration
-|-- rv32m_divider.v          32-cycle restoring division unit
-|-- riscv_top.v              Single-cycle reference implementation
-|-- rv32im_fpga_top.v        FPGA board-level wrapper
-|-- assemble.py              Two-pass RV32I/RV32M assembler
-|-- test_runner.py           Builds and runs the RTL regression suite
-|-- run.py                   Interactive assembly, simulation, and GTKWave runner
-|-- tb_*.v                   Stage and pipeline testbenches
-|-- *.asm / *.mem            Assembly sources and generated instruction hex
-`-- FPGA_GUIDE.md            FPGA and memory-map integration notes
+|-- rtl/                     Processor stages, cores, divider, FPGA wrapper
+|-- tb/                      Self-checking Verilog testbenches
+|-- asm/                     RISC-V assembly programs
+|-- mem/                     Hex instruction images loaded by the RTL
+|-- tools/
+|   |-- assemble.py          Two-pass RV32I/RV32M assembler
+|   |-- test_runner.py       Builds and runs the RTL regression suite
+|   `-- run.py               Interactive assembly, simulation, and GTKWave runner
+|-- docs/
+|   |-- FPGA_GUIDE.md        FPGA and memory-map integration guide
+|   `-- ARCHITECTURE ...png  Pipeline architecture diagram
+|-- README.md
+|-- LICENSE
+`-- .gitignore
 ```
 
 ## Getting started
@@ -108,16 +107,17 @@ python --version
 ### Assemble a program
 
 ```powershell
-python assemble.py input.asm program.mem
+python tools/assemble.py asm/input.asm mem/program.mem
 ```
 
 The assembler writes one 32-bit hex instruction per line in
-`program.mem`, ready for the fetch stage's `$readmemh` loading.
+`mem/program.mem`, ready for the fetch stage's `$readmemh` loading when run
+from the repository root.
 
 ### Run the full regression suite
 
 ```powershell
-python test_runner.py
+python tools/test_runner.py
 ```
 
 The runner creates the `build/` directory, compiles each registered testbench
@@ -126,12 +126,12 @@ with Verilog-2001 support, runs it with `vvp`, and reports a pass/fail summary.
 ### Run an interactive quick test
 
 ```powershell
-python run.py
+python tools/run.py
 ```
 
 Enter assembly instructions in the terminal and type `END` when finished.
-The runner assembles the input, creates `quick_program.mem`, simulates it,
-and attempts to open `quick_program.vcd` in GTKWave.
+The runner saves the program under `asm/` and `mem/`, simulates it, and
+attempts to open `quick_program.vcd` in GTKWave.
 
 ## Writing and assembling programs
 
@@ -146,10 +146,10 @@ addi x1, x1, -1
 bne x1, x0, loop
 ```
 
-Save this as `program.asm`, then assemble it:
+Save this as `asm/program.asm`, then assemble it:
 
 ```powershell
-python assemble.py program.asm program.mem
+python tools/assemble.py asm/program.asm mem/program.mem
 ```
 
 Comments begin with `#`. Register names may use the ABI names shown above or
@@ -180,7 +180,7 @@ matrix.
 
 ## Regression testing
 
-`test_runner.py` builds and runs 26 self-checking Verilog
+`tools/test_runner.py` builds and runs 26 self-checking Verilog
 testbenches. Coverage includes individual stages, pipeline data and load-use
 hazards, branch and jump flushing, branch/jump misalignment, the divider's
 edge cases, nested loops, reset and boundary behavior, RV32M operations,
@@ -192,9 +192,9 @@ testbench name and simulator output.
 ## FPGA target
 
 The RTL is designed for FPGA deployment, with board-level integration in
-`rv32im_fpga_top.v`. Memory-mapped data addresses expose LED output and switch
-input through `memory_stage.v`; exact address assignments are documented in
-`FPGA_GUIDE.md`.
+`rtl/rv32im_fpga_top.v`. Memory-mapped data addresses expose LED output and
+switch input through `rtl/memory_stage.v`; exact address assignments are
+documented in `docs/FPGA_GUIDE.md`.
 
 Current validation is in Icarus Verilog and GTKWave simulation. Physical FPGA
 board bring-up is pending, so the project should be described as FPGA-ready

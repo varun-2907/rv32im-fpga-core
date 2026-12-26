@@ -1,7 +1,7 @@
 `timescale 1ns/1ps
 // Adapt the active-low board reset and connect the processor to FPGA switches and LEDs.
 module rv32im_fpga_top #(
-    parameter PROGRAM_FILE = "fpga_demo.mem", // FPGA instruction image.
+    parameter PROGRAM_FILE = "mem/fpga_demo.mem", // FPGA instruction image.
     parameter IMEM_DEPTH = 256,               // Instruction-memory capacity.
     parameter DMEM_DEPTH = 256,               // Data-memory capacity.
     parameter integer BOARD_CLK_HZ = 100000000,

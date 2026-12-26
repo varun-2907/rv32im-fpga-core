@@ -2,7 +2,7 @@
 module tb_single_cycle_loop;
     reg clk; // Single-cycle-loop clock.
     reg rst; // Single-cycle-loop reset.
-    riscv_top #(.MEM_FILE("loop_test.mem")) dut (.clk(clk), .rst(rst));
+    riscv_top #(.MEM_FILE("mem/loop_test.mem")) dut (.clk(clk), .rst(rst));
     always #5 clk = ~clk;
 
     initial begin

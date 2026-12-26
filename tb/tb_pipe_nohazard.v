@@ -2,7 +2,7 @@
 module tb_pipe_nohazard;
     reg clk; // Pipeline clock.
     reg rst; // Pipeline reset.
-    riscv_pipe #(.MEM_FILE("nohazard_test.mem")) dut (.clk(clk), .rst(rst));
+    riscv_pipe #(.MEM_FILE("mem/nohazard_test.mem")) dut (.clk(clk), .rst(rst));
     always #5 clk = ~clk;
     initial begin
         clk = 0; rst = 1;

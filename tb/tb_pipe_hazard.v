@@ -4,7 +4,7 @@ module tb_pipe_hazard;
 
     reg clk; // Pipeline clock.
     reg rst; // Pipeline reset.
-    riscv_pipe #(.MEM_FILE("hazard_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/hazard_test.mem")) dut (
         .clk(clk),
         .rst(rst),
         .switches(8'd0),

@@ -3,7 +3,7 @@ module tb_pipe_halt;
     reg clk;     // Pipeline clock.
     reg rst;     // Pipeline reset.
     wire halted; // High after ECALL or EBREAK stops the core.
-    riscv_pipe #(.MEM_FILE("halt_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/halt_test.mem")) dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted(halted)
     );

@@ -3,7 +3,7 @@ module tb_pipe_misalign;
     reg clk;     // Pipeline clock.
     reg rst;     // Pipeline reset.
     wire halted; // Stops on a misaligned memory access.
-    riscv_pipe #(.MEM_FILE("misalign_test.mem")) dut (
+    riscv_pipe #(.MEM_FILE("mem/misalign_test.mem")) dut (
         .clk(clk), .rst(rst), .switches(8'd0),
         .leds(), .halted(halted)
     );

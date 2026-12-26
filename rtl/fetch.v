@@ -2,7 +2,7 @@
 // The fetch stage keeps the program counter and supplies instructions from memory.
 module fetch #(
     parameter MEM_DEPTH = 256,     // Number of instruction words.
-    parameter MEM_FILE  = "program.mem" // Hex instruction-image filename.
+    parameter MEM_FILE  = "mem/program.mem" // Hex instruction-image filename.
 )(
     input  wire        clk_F,        // Fetch-stage clock.
     input  wire        rst_F,        // Active-high reset.

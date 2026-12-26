@@ -237,7 +237,7 @@ def assemble(lines): # Converts source lines into (assembly text, machine word) 
 
 def main():
     if len(sys.argv) != 3:
-        print("Usage: python assemble.py <input.asm> <output.mem>")
+        print("Usage: python tools/assemble.py <input.asm> <output.mem>")
         sys.exit(1)
 
     with open(sys.argv[1], encoding="utf-8") as source:

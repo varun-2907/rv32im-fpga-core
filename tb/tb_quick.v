@@ -6,7 +6,7 @@ module tb_quick;
     reg rst;     // Processor reset.
     integer i;   // Register index for printing final state.
 
-    riscv_top #(.MEM_FILE("quick_program.mem")) dut (.clk(clk), .rst(rst));
+    riscv_top #(.MEM_FILE("mem/quick_program.mem")) dut (.clk(clk), .rst(rst));
 
     always #5 clk = ~clk;
 
