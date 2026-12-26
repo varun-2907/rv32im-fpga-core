@@ -1,4 +1,6 @@
 `timescale 1ns/1ps
+// Unintegrated scaffolding for future RISC-V ACT4 compliance testing.
+// It is not registered in the automated regression suite.
 module tb_compliance #(
     parameter IMAGE_FILE = "build/compliance/test.mem",
     parameter IMEM_DEPTH = 8192,

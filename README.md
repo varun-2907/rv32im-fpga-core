@@ -5,6 +5,11 @@ simulation and FPGA implementations. The project includes both a pipelined
 implementation and a single-cycle reference core, a custom assembler, and
 self-checking regression testbenches.
 
+The verified design includes pipeline forwarding and hazard stalls, a
+multicycle divider, memory-mapped I/O, a matrix-multiplication demo, and clock
+control. All 27 registered simulation tests pass with Icarus Verilog; current
+results are summarized below.
+
 ![Language](https://img.shields.io/badge/Language-Verilog--2001-blue)
 ![Tool](https://img.shields.io/badge/Tool-Icarus%20Verilog-orange)
 ![Status](https://img.shields.io/badge/Status-Simulation%20Verified-brightgreen)
@@ -30,7 +35,7 @@ resolves eligible register dependencies, load-use hazards introduce pipeline
 stalls, and taken branches or jumps flush incorrectly fetched instructions.
 Fault conditions stop the core rather than continuing with undefined results.
 
-![RV32IM pipeline architecture diagram](docs/ARCHITECTURE%20OF%20RISC%20V_FIG_1.png)
+![RV32IM pipeline architecture diagram](docs/architecture.png)
 
 ## Features
 
@@ -73,7 +78,7 @@ Fault conditions stop the core rather than continuing with undefined results.
 ```text
 .
 |-- rtl/                     Processor stages, cores, divider, FPGA wrapper
-|-- tb/                      Self-checking benches and compliance harness
+|-- tb/                      Self-checking benches and compliance scaffold
 |-- asm/                     RISC-V assembly programs
 |-- mem/                     Hex instruction images loaded by the RTL
 |-- tools/
@@ -84,7 +89,7 @@ Fault conditions stop the core rather than continuing with undefined results.
 |-- docs/
 |   |-- FPGA_GUIDE.md        FPGA and memory-map integration guide
 |   |-- RISCV_COMPLIANCE.md  RV32IM architectural test integration guide
-|   `-- ARCHITECTURE ...png  Pipeline architecture diagram
+|   `-- architecture.png    Pipeline architecture diagram
 |-- README.md
 |-- LICENSE
 `-- .gitignore
@@ -126,13 +131,6 @@ The runner creates the `build/` directory, compiles each registered testbench
 with Verilog-2001 support, runs it with `vvp`, and reports a pass/fail summary.
 Each testbench also writes a VCD waveform from its top-level scope to the
 repository root.
-
-### RV32IM architectural compliance
-
-See [docs/RISCV_COMPLIANCE.md](docs/RISCV_COMPLIANCE.md) for the official
-RISC-V ACT4 setup, bare-metal compiler/linker flow, ELF-to-memory conversion,
-simulation harness, signature capture, and known unsupported architectural
-features. The existing directed regressions are not compliance certification.
 
 ### Run an interactive quick test
 
@@ -228,12 +226,6 @@ RTL simulation (Icarus Verilog or ModelSim)
 Register and memory result checks (PASS/FAIL)
 ```
 
-For ACT4 testing, the generated ELF is converted to a flat binary and then to
-the `.mem` format with `tools/bin_to_mem.py`. The `tb_compliance` harness runs
-the image and captures its status, registers, and requested signature range.
-See [docs/RISCV_COMPLIANCE.md](docs/RISCV_COMPLIANCE.md) for the framework
-configuration and detailed commands.
-
 ### 3. Testbench Architecture
 
 Each Verilog testbench instantiates a processor stage, core, or FPGA wrapper
@@ -321,42 +313,30 @@ Run the registered directed regression suite from the repository root:
 python tools/test_runner.py
 ```
 
-The runner compiles each of its 26 registered testbenches with Icarus Verilog,
+The runner compiles each of its 27 registered testbenches with Icarus Verilog,
 executes the resulting simulations with `vvp`, and reports a per-test
 PASS/FAIL summary. It treats a nonzero simulator exit or a `FAIL` message as a
 failure. Compiled executables are written under `build/`; testbench VCD files
 are written to the working directory. ModelSim can be used to compile and run
-individual testbenches as an alternative simulator.
+individual testbenches as an alternative simulator. `tb_rv32im.v` is
+registered as `single_cycle_rv32im`, adding RV32IM coverage on the single-cycle
+reference core. `tb_compliance.v` is the one unintegrated scaffold and is not
+part of the automated suite.
 
-### 8. RISC-V Compliance Testing
-
-Custom functional tests are project-specific checks of selected instructions
-and pipeline scenarios. They are useful for regression but do not establish
-architectural compliance.
-
-Official architectural tests use the RISC-V Architectural Certification Tests
-(ACT), currently generated with ACT4 and the Sail reference model. The
-project has a simulation adapter, ELF-to-memory converter, and workflow
-documentation prepared. The DUT-specific ACT4 configuration and a full
-official test run are still pending. Do not describe this core as officially
-certified until the selected tests have run and their results have been
-recorded. Legacy `riscv-tests` may be used as supplementary coverage.
-
-### 9. Verification Results
+### 8. Verification Results
 
 | Verification category | Test description | Result/status |
 |---|---|---|
-| Testbench compilation | Compile all 28 testbench tops as Verilog-2001 | PASS |
-| Directed RV32IM | Existing pipelined RV32IM arithmetic, branch, jump, and memory test | PASS |
-| Compliance adapter smoke test | Check pass marker, register dump, and stored signature capture | PASS; smoke test only |
-| Full directed regression | Run all 26 cases through `tools/test_runner.py` | Not run in this verification update |
+| Registered RTL regression | Run all 27 cases through `tools/test_runner.py` | PASS (27/27) |
+| Single-cycle RV32IM | `tb_rv32im.v` against `riscv_top` | Included in the registered regression |
+| Compliance scaffold | `tb_compliance.v`; no generated ACT4 vectors/configuration | Not part of the automated suite |
 | Official ACT4 compliance | Run the configured RV32IM architectural test set | Pending; no official results |
 | FPGA hardware validation | Test on a selected board | Pending |
 
 No official compliance percentage is available until the complete selected
 ACT4 test list has been executed and classified.
 
-### 10. Current Limitations
+### 9. Current Limitations
 
 - CSR instructions and machine/supervisor privilege modes are not implemented.
 - Interrupt handling and architectural trap/exception entry are not implemented.
@@ -396,6 +376,18 @@ Pin constraints: `[constraints-file.xdc]`
 
 Additional instruction coverage, bus integration, formal verification, and
 documented board support are suitable future contributions.
+
+## Future Work
+
+### RISC-V architectural compliance
+
+Run ACT4 with a DUT-specific RV32IM configuration and record the results for
+every selected test; there are no official ACT4 results or compliance
+percentage yet. The compliance testbench is unintegrated scaffolding, is not
+registered in `tools/test_runner.py`, and has no checked-in ACT4 vectors or
+configuration. Follow [docs/RISCV_COMPLIANCE.md](docs/RISCV_COMPLIANCE.md) for
+the planned setup and ELF-to-memory workflow; do not claim certification
+before completing the run.
 
 ## License
 

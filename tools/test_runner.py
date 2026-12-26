@@ -32,6 +32,7 @@ TESTS = { # Testbench names mapped to their testbench and required source files.
     "fpga_io": ("tb/tb_fpga_io.v", TOP_SOURCES),
     "single_cycle_smoke": ("tb/tb_riscv_top_smoke.v", TOP_SOURCES),
     "single_cycle": ("tb/tb_riscv_top.v", TOP_SOURCES),
+    "single_cycle_rv32im": ("tb/tb_rv32im.v", TOP_SOURCES),
     "quick": ("tb/tb_quick.v", TOP_SOURCES),
     "single_cycle_loop": ("tb/tb_single_cycle_loop.v", TOP_SOURCES),
     "divider_edge": ("tb/tb_divider_edge.v", ["rtl/rv32m_divider.v"]),
