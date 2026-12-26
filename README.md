@@ -79,13 +79,13 @@ Fault conditions stop the core rather than continuing with undefined results.
 |-- tools/
 |   |-- assemble.py          Two-pass RV32I/RV32M assembler
 |   |-- test_runner.py       Builds and runs the RTL regression suite
-|   `-- run.py               Interactive assembly, simulation, and GTKWave runner
+|   |-- run.py               Interactive assembly, simulation, and GTKWave runner
 |-- docs/
 |   |-- FPGA_GUIDE.md        FPGA and memory-map integration guide
-|   `-- ARCHITECTURE ...png  Pipeline architecture diagram
+|   |-- ARCHITECTURE ...png  Pipeline architecture diagram
 |-- README.md
 |-- LICENSE
-`-- .gitignore
+|-- .gitignore
 ```
 
 ## Getting started
