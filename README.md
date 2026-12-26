@@ -189,16 +189,185 @@ This is illustrative rather than a complete loop. A full implementation adds
 address calculations and nested loop control to compute and store the entire
 matrix.
 
-## Regression testing
+## Verification Methodology and Flow
 
-`tools/test_runner.py` builds and runs 26 self-checking Verilog
-testbenches. Coverage includes individual stages, pipeline data and load-use
-hazards, branch and jump flushing, branch/jump misalignment, the divider's
-edge cases, nested loops, reset and boundary behavior, RV32M operations,
-single-cycle comparison, and FPGA LED/switch I/O.
+### 1. Introduction
 
-Generated executables are written to `build/`, and failures print the relevant
-testbench name and simulator output.
+Processor verification checks both **what** each instruction computes and
+**when** its result becomes visible in the pipeline. Tests compare architectural
+register and memory state with expected values, while pipeline tests exercise
+hazards, forwarding, stalls, and control-flow flushes. Together these checks
+help detect instruction, datapath, and timing-control defects before FPGA
+integration.
+
+### 2. Overall Verification Flow
+
+The directed functional-test path is:
+
+```text
+Test program
+    |
+    v
+Assembly source (.asm)
+    |
+    v
+Custom assembler (tools/assemble.py)
+    |
+    v
+Machine-code image (.mem)
+    |
+    v
+Instruction memory ($readmemh)
+    |
+    v
+RTL simulation (Icarus Verilog or ModelSim)
+    |
+    +----> VCD waveform analysis (GTKWave)
+    |
+    v
+Register and memory result checks (PASS/FAIL)
+```
+
+For ACT4 testing, the generated ELF is converted to a flat binary and then to
+the `.mem` format with `tools/bin_to_mem.py`. The `tb_compliance` harness runs
+the image and captures its status, registers, and requested signature range.
+See [docs/RISCV_COMPLIANCE.md](docs/RISCV_COMPLIANCE.md) for the framework
+configuration and detailed commands.
+
+### 3. Testbench Architecture
+
+Each Verilog testbench instantiates a processor stage, core, or FPGA wrapper
+and supplies a clock and reset. Core tests select a program image using the
+RTL's `MEM_FILE` parameter; the fetch stage initializes instruction memory
+with `$readmemh`. Test programs are assembled into one 32-bit word per line.
+
+After reset, the testbench runs the design for the required cycles or until
+the core halts. It checks expected register values, data-memory words,
+peripheral outputs, or control behavior using testbench assertions and
+hierarchical signal access. A successful test prints `PASS`; a mismatch prints
+`FAIL`. The separate compliance harness can initialize data memory from the
+same image and writes status, register, and signature dump files.
+
+### 4. Instruction-Level Verification
+
+Directed tests exercise the implemented instruction families:
+
+| Instruction group | Verification focus |
+|---|---|
+| Integer arithmetic | `ADD`, `SUB`, `SLT`, `SLTU`; signed and unsigned comparisons and boundary values |
+| Logical and shifts | `AND`, `OR`, `XOR`, `SLL`, `SRL`, `SRA`; shift amounts and sign behavior |
+| Immediate operations | Arithmetic, logical, comparison, and shift immediates; sign extension |
+| Upper-immediate operations | `LUI` and `AUIPC`; immediate placement and PC-relative calculation |
+| Loads and stores | Byte, halfword, and word widths; signed/unsigned loads; load-use sequences |
+| Branches and jumps | Conditional comparisons, `JAL`/`JALR` targets and link values, and wrong-path flushing |
+| RV32M | `MUL`, `MULH`, `MULHSU`, `MULHU`, `DIV`, `DIVU`, `REM`, and `REMU`, including division edge cases |
+
+The existing fixtures include tests such as `asm/rv32im_test.asm`,
+`asm/load_test.asm`, and `asm/branch_test.asm`; their machine-code images are
+under `mem/`.
+
+### 5. Pipeline Verification
+
+The five stages are **IF** (instruction fetch), **ID** (decode/register read),
+**EX** (execute), **MEM** (data memory), and **WB** (register writeback).
+Pipeline registers carry instruction data and control state between stages.
+Tests check externally visible results and exercise the stage interactions
+that affect those results.
+
+The pipeline uses these forwarding paths:
+
+- **MEM-to-EX:** forwards a newest non-load result to a matching EX operand.
+- **WB-to-EX:** forwards the writeback result when there is no newer MEM value.
+- **Store data:** forwards the second source operand used by a store.
+- **Branch operands:** branch comparisons use the forwarded EX operands.
+
+For a load-use dependency, the load value is not yet available from the MEM
+forwarding path. The hazard unit detects a match between the load destination
+and the following instruction's source register, stalls fetch/decode, and
+inserts a bubble before execution continues. `tb_pipe_load` and
+`tb_pipe_hazard` exercise load-use and data-hazard behavior.
+
+### 6. Waveform-Based Debugging
+
+Each testbench calls `$dumpfile` and `$dumpvars(0, <testbench>)` to create a
+VCD containing its top-level hierarchy. Open a generated waveform from the
+repository root, for example:
+
+```powershell
+gtkwave tb_pipe_hazard.vcd
+```
+
+Useful signals include:
+
+- **Fetch:** `PC_F`, `Instr_F`, `PCPlus4_F`
+- **Decode/register file:** `Instr_D_reg`, `RS1_D`, `RS2_D`, `RD_D`,
+  `Imm_D`, `u_decode.regfile`
+- **Execute/forwarding:** `ForwardRS1_E`, `ForwardRS2_E`, ALU operands,
+  `ALUResult_E`, `BranchTaken_E`
+- **Hazards/control:** `LoadUseStall`, `Stall_F`, `Stall_Div`, `Flush_Pipe`
+- **Memory:** `ALUResult_M_reg`, `MemRead_M_reg`, `MemWrite_M_reg`,
+  `WriteData_M_reg`, `ReadData_M`, `u_memory.dmem`
+- **Writeback:** `RegWrite_W`, `RD_W`, `WriteData_W`
+
+Internal names are hierarchical RTL signals and may change with RTL
+refactoring. Follow the signal from one stage to the next to locate incorrect
+operands, missing stalls, unexpected flushes, or incorrect writeback.
+
+### 7. Automated Regression Testing
+
+Run the registered directed regression suite from the repository root:
+
+```powershell
+python tools/test_runner.py
+```
+
+The runner compiles each of its 26 registered testbenches with Icarus Verilog,
+executes the resulting simulations with `vvp`, and reports a per-test
+PASS/FAIL summary. It treats a nonzero simulator exit or a `FAIL` message as a
+failure. Compiled executables are written under `build/`; testbench VCD files
+are written to the working directory. ModelSim can be used to compile and run
+individual testbenches as an alternative simulator.
+
+### 8. RISC-V Compliance Testing
+
+Custom functional tests are project-specific checks of selected instructions
+and pipeline scenarios. They are useful for regression but do not establish
+architectural compliance.
+
+Official architectural tests use the RISC-V Architectural Certification Tests
+(ACT), currently generated with ACT4 and the Sail reference model. The
+project has a simulation adapter, ELF-to-memory converter, and workflow
+documentation prepared. The DUT-specific ACT4 configuration and a full
+official test run are still pending. Do not describe this core as officially
+certified until the selected tests have run and their results have been
+recorded. Legacy `riscv-tests` may be used as supplementary coverage.
+
+### 9. Verification Results
+
+| Verification category | Test description | Result/status |
+|---|---|---|
+| Testbench compilation | Compile all 28 testbench tops as Verilog-2001 | PASS |
+| Directed RV32IM | Existing pipelined RV32IM arithmetic, branch, jump, and memory test | PASS |
+| Compliance adapter smoke test | Check pass marker, register dump, and stored signature capture | PASS; smoke test only |
+| Full directed regression | Run all 26 cases through `tools/test_runner.py` | Not run in this verification update |
+| Official ACT4 compliance | Run the configured RV32IM architectural test set | Pending; no official results |
+| FPGA hardware validation | Test on a selected board | Pending |
+
+No official compliance percentage is available until the complete selected
+ACT4 test list has been executed and classified.
+
+### 10. Current Limitations
+
+- CSR instructions and machine/supervisor privilege modes are not implemented.
+- Interrupt handling and architectural trap/exception entry are not implemented.
+  `ECALL` and `EBREAK` halt the core rather than entering a trap handler.
+- Misaligned data accesses and misaligned control targets halt the core; they
+  do not complete architectural exception handling.
+- Atomic (A), compressed (C), and floating-point (F/D) extensions are not
+  implemented. `FENCE.I` is also unsupported.
+- Default instruction and data memories are each 256 words (1 KiB). Testbench
+  parameters can increase simulation memory, but the FPGA configuration must
+  be sized for its intended program and data.
 
 ## FPGA target
 
