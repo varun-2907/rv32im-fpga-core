@@ -42,6 +42,8 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
         print("No instructions entered -- nothing to do.")
         sys.exit(1)
 
+    lines.append("ebreak")
+
     with open(os.path.join("asm", "quick_program.asm"), "w") as f:
         f.write("\n".join(lines) + "\n")
 
