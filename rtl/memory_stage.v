@@ -31,7 +31,7 @@ module memory_stage #(
             $readmemh(MEM_FILE, dmem);
     end
 
-    wire [29:0] word_addr = ALUResult_M[31:2]; // Word index derived from the byte address.
+    wire [31:0] word_addr = {2'b00, ALUResult_M[31:2]}; // Zero-extended word index for full-width bounds checks.
     wire IsMMIO = ALUResult_M == GPIO_LED_ADDR || // True for mapped LED or switch registers.
                   ALUResult_M == GPIO_SWITCH_ADDR;
     wire MisalignedAccess = (MemFunct3_M == 3'b001 && ALUResult_M[0]) ||

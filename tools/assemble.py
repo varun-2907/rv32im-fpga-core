@@ -106,7 +106,7 @@ def encode_s(imm, rs2, rs1, funct3): # Builds an S-type store instruction.
 
 def encode_b(imm, rs2, rs1, funct3): # Builds a PC-relative B-type branch.
     if imm & 3:
-        raise ValueError("branch target must be word-aligned (4-byte offset)")
+        raise ValueError("branch offset must be 4-byte aligned for this core")
     require_signed(imm, 13, "branch offset")
     return (((imm >> 12 & 1) << 31) | ((imm >> 5 & 0x3F) << 25) |
             (rs2 << 20) | (rs1 << 15) | (funct3 << 12) |
@@ -115,7 +115,7 @@ def encode_b(imm, rs2, rs1, funct3): # Builds a PC-relative B-type branch.
 
 def encode_j(imm, rd): # Builds a J-type jump instruction.
     if imm & 3:
-        raise ValueError("jump target must be word-aligned (4-byte offset)")
+        raise ValueError("jump offset must be 4-byte aligned for this core")
     require_signed(imm, 21, "jump offset")
     return (((imm >> 20 & 1) << 31) | ((imm >> 1 & 0x3FF) << 21) |
             ((imm >> 11 & 1) << 20) | ((imm >> 12 & 0xFF) << 12) |
@@ -123,7 +123,7 @@ def encode_j(imm, rd): # Builds a J-type jump instruction.
 
 
 def parse_offset_reg(token): # Parses an operand such as 4(x5).
-    match = re.fullmatch(r"\s*(-?(?:0[xX][0-9a-fA-F]+|[0-9]+))\(([^()]+)\)\s*", token)
+    match = re.fullmatch(r"\s*([+-]?(?:0[xX][0-9a-fA-F]+|[0-9]+))\(([^()]+)\)\s*", token)
     if not match:
         raise ValueError(f"Bad offset(reg) operand: {token}")
     return imm_val(match.group(1)), reg(match.group(2))
@@ -144,14 +144,16 @@ def assemble(lines): # Converts source lines into (assembly text, machine word) 
         line = raw.split("#", 1)[0].strip()
         if not line:
             continue
-        if line.endswith(":"):
-            label = line[:-1].strip()
+        label_match = re.match(r"^([A-Za-z_.$][\w.$]*):(?:\s*(.*))?$", line)
+        if label_match:
+            label, line = label_match.groups()
             if not re.fullmatch(r"[A-Za-z_.$][\w.$]*", label):
                 raise ValueError(f"Invalid label: {label}")
             if label in labels:
                 raise ValueError(f"Duplicate label: {label}")
             labels[label] = address
-            continue
+            if not line:
+                continue
         cleaned.append((address, line))
         address += 4
 

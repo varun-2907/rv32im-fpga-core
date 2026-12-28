@@ -145,7 +145,9 @@ module riscv_pipe #(
     end
 
     always @(posedge clk or posedge rst) begin
-        if (rst || Cancel_Younger || !IsDiv_E)
+        if (rst)
+            DivIssued_E <= 1'b0;
+        else if (Flush_Pipe || AccessFault_M || !IsDiv_E)
             DivIssued_E <= 1'b0;
         else if (DivStart)
             DivIssued_E <= 1'b1;

@@ -90,8 +90,16 @@ def main(): # Builds and runs every listed regression test.
             [vvp, str(output)], cwd=ROOT, capture_output=True, text=True
         )
         output_text = (ran.stdout + ran.stderr).strip()
-        print(f"{name}: {'PASS' if ran.returncode == 0 and 'FAIL' not in output_text else 'FAIL'}")
-        if ran.returncode or "FAIL" in output_text:
+        normalized_output = output_text.upper()
+        failure_text = normalized_output.replace("RAN WITHOUT ERROR", "")
+        reported_failure = any(
+            marker in failure_text
+            for marker in ("FAIL", "FATAL", "ERROR")
+        )
+        reported_pass = "PASS" in normalized_output or "RAN WITHOUT ERROR" in normalized_output
+        passed = ran.returncode == 0 and reported_pass and not reported_failure
+        print(f"{name}: {'PASS' if passed else 'FAIL'}")
+        if not passed:
             failures.append((name, output_text))
 
     if failures:

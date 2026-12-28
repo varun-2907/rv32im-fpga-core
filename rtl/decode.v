@@ -231,6 +231,7 @@ module decode #(
             OP_LOAD: begin
                 if (funct3 == 3'b000 || funct3 == 3'b001 || funct3 == 3'b010 ||
                     funct3 == 3'b100 || funct3 == 3'b101) begin
+                    valid_encoding = 1'b1;
                     RegWrite_D = 1'b1;
                     ALUSrc_D = 1'b1;
                     MemRead_D = 1'b1;
@@ -240,6 +241,7 @@ module decode #(
             end
             OP_STORE: begin
                 if (funct3 == 3'b000 || funct3 == 3'b001 || funct3 == 3'b010) begin
+                    valid_encoding = 1'b1;
                     ALUSrc_D = 1'b1;
                     MemWrite_D = 1'b1;
                     Illegal_D = 1'b0;
@@ -278,7 +280,10 @@ module decode #(
                 end
             end
             OP_MISC: begin
-                if (funct3 == 3'b000)
+                // This core supports only the base FENCE encoding, as a no-op.
+                // FENCE.I and reserved encodings are illegal.
+                if (funct3 == 3'b000 && Instr_D[31:28] == 4'b0000 &&
+                    Instr_D[19:15] == 5'b00000 && Instr_D[11:7] == 5'b00000)
                     Illegal_D = 1'b0;
             end
             7'b1110011: begin

@@ -75,9 +75,9 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
     print("\n----- SIMULATING -----")
     try:
         result = subprocess.run(["vvp", "quick_sim.vvp"], capture_output=True,
-                                 text=True, timeout=30)
+                                 text=True, timeout=120)
     except subprocess.TimeoutExpired:
-        print("SIMULATION HUNG (exceeded 30s) -- likely a combinational loop")
+        print("SIMULATION HUNG (exceeded 120s) -- likely a combinational loop")
         print("or an infinite branch loop in your program. Stopping.")
         sys.exit(1)
 

@@ -11,6 +11,7 @@ module tb_decode;
     wire [31:0] RS1Data_D, RS2Data_D, Imm_D;
     wire [4:0] RS1_D, RS2_D, RD_D;
     wire RegWrite_D, ALUSrc_D, MemRead_D, MemWrite_D, MemToReg_D, Branch_D;
+    wire Illegal_D;
     wire [4:0] ALUCtrl_D;
 
     integer errors;
@@ -22,7 +23,7 @@ module tb_decode;
         .RS1_D(RS1_D), .RS2_D(RS2_D), .RD_D(RD_D),
         .RegWrite_D(RegWrite_D), .ALUSrc_D(ALUSrc_D), .MemRead_D(MemRead_D),
         .MemWrite_D(MemWrite_D), .MemToReg_D(MemToReg_D), .Branch_D(Branch_D),
-        .ALUCtrl_D(ALUCtrl_D)
+        .Illegal_D(Illegal_D), .ALUCtrl_D(ALUCtrl_D)
     );
 
     always #5 clk_D = ~clk_D;
@@ -95,6 +96,28 @@ module tb_decode;
         check("lw MemRead_D", MemRead_D, 1'b1);
         check("lw MemToReg_D", MemToReg_D, 1'b1);
         check("lw RegWrite_D", RegWrite_D, 1'b1);
+
+        // Reserved load/store widths must remain illegal and have no side effects.
+        Instr_D = {12'h000, 5'd0, 3'b011, 5'd1, 7'b0000011};
+        #1;
+        check("reserved load is illegal", Illegal_D, 1'b1);
+        check("reserved load has no read", MemRead_D, 1'b0);
+        check("reserved load has no writeback", RegWrite_D, 1'b0);
+        Instr_D = {7'b0, 5'd1, 5'd0, 3'b011, 5'd0, 7'b0100011};
+        #1;
+        check("reserved store is illegal", Illegal_D, 1'b1);
+        check("reserved store has no memory write", MemWrite_D, 1'b0);
+
+        // FENCE accepts its defined ordering masks but rejects FENCE.I/reserved forms.
+        Instr_D = 32'h0FF0000F;
+        #1;
+        check("base FENCE is legal", Illegal_D, 1'b0);
+        Instr_D = 32'h0000100F;
+        #1;
+        check("FENCE.I is unsupported", Illegal_D, 1'b1);
+        Instr_D = 32'h0000008F;
+        #1;
+        check("FENCE with nonzero rd is illegal", Illegal_D, 1'b1);
 
         // Check branch decoding and its signed offset.
         Instr_D = 32'hFE209CE3;

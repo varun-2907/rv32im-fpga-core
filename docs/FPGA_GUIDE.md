@@ -126,7 +126,7 @@ Run all directed RTL regressions from the project directory:
 python tools/test_runner.py
 ```
 
-The runner compiles and executes all 26 testbenches and writes executables
+The runner compiles and executes all 27 testbenches and writes executables
 under `build/`, including reset, randomized ALU, divider cancel/reset,
 and directed pipeline/FPGA I/O checks. Individual test commands remain useful
 for focused debugging:

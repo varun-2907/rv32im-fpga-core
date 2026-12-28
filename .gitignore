@@ -6,6 +6,7 @@ __pycache__/
 /build/
 *.vcd
 *.vvp
+*.vpp
 *.fst
 *.lxt
 *.lxt2

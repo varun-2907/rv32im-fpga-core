@@ -4,9 +4,15 @@ module tb_quick;
 
     reg clk;     // Simulation clock.
     reg rst;     // Processor reset.
+    wire halted; // Processor halt status.
     integer i;   // Register index for printing final state.
+    integer cycles; // Bounded cycle counter for waiting for a halt.
 
-    riscv_top #(.MEM_FILE("mem/quick_program.mem")) dut (.clk(clk), .rst(rst));
+    riscv_top #(.MEM_FILE("mem/quick_program.mem")) dut (
+        .clk(clk),
+        .rst(rst),
+        .halted(halted)
+    );
 
     always #5 clk = ~clk;
 
@@ -20,8 +26,13 @@ module tb_quick;
         @(negedge clk);
         rst = 0;
 
-        // Leave enough time for short programs and simple loops.
-        repeat (60) @(negedge clk);
+        cycles = 0;
+        while (halted !== 1'b1) begin
+            @(negedge clk);
+            cycles = cycles + 1;
+            if (cycles >= 200)
+                $fatal(1, "simulation did not halt within 200 cycles");
+        end
 
         $display("");
         $display("===== FINAL REGISTER STATE =====");
@@ -35,6 +46,7 @@ module tb_quick;
 
         $display("");
         $display("SIMULATION_DONE -- waveform ready: quick_program.vcd");
+        $display("PASS");
         $finish;
     end
 
