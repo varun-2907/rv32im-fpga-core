@@ -35,7 +35,7 @@ resolves eligible register dependencies, load-use hazards introduce pipeline
 stalls, and taken branches or jumps flush incorrectly fetched instructions.
 Fault conditions stop the core rather than continuing with undefined results.
 
-![RV32IM pipeline architecture diagram](docs/architecture.png)
+![RV32IM pipeline architecture diagram](docs/processor_architecture.png)
 
 ## Features
 
