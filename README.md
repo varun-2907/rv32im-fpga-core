@@ -70,7 +70,7 @@ Fault conditions stop the core rather than continuing with undefined results.
 - Two-pass Python assembler in `tools/assemble.py` for labels and branch/jump offsets
 - Generated hex files consumed by Verilog `$readmemh`
 - Automated build-and-run regression runner in `tools/test_runner.py`
-- Interactive terminal-to-waveform runner in `tools/run.py`
+- Interactive terminal-to-waveform runners in `tools/run_single.py` and `tools/run_pipe.py`
 - Single-cycle `rtl/riscv_top.v` reference implementation alongside the pipeline
 
 ## Repository structure
@@ -85,7 +85,8 @@ Fault conditions stop the core rather than continuing with undefined results.
 |   |-- assemble.py          Two-pass RV32I/RV32M assembler
 |   |-- bin_to_mem.py        Bare-metal binary to $readmemh image converter
 |   |-- test_runner.py       Builds and runs the RTL regression suite
-|   `-- run.py               Interactive assembly, simulation, and GTKWave runner
+|   |-- run_single.py        Interactive single-cycle assembly and simulation runner
+|   `-- run_pipe.py          Interactive pipeline assembly and simulation runner
 |-- docs/
 |   |-- FPGA_GUIDE.md        FPGA and memory-map integration guide
 |   |-- RISCV_COMPLIANCE.md  RV32IM architectural test integration guide
@@ -135,12 +136,18 @@ repository root.
 ### Run an interactive quick test
 
 ```powershell
-python tools/run.py
+py tools\run_single.py
 ```
 
 Enter assembly instructions in the terminal and type `END` when finished.
-The runner saves the program under `asm/` and `mem/`, simulates it, and
-attempts to open `quick_program.vcd` in GTKWave.
+The single-cycle runner saves the program under `asm/` and `mem/`, simulates it,
+and attempts to open `quick_program.vcd` in GTKWave.
+
+To run the same interactive flow on the five-stage pipeline instead:
+
+```powershell
+py tools\run_pipe.py
+```
 
 ## Writing and assembling programs
 

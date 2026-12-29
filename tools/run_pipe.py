@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""
-Prompt for a short RISC-V program, assemble it, and run it in the simulator.
-"""
+"""Prompt for a short RISC-V program and run it on the pipelined core."""
 import subprocess
 import sys
 import os
 
 import assemble  # assemble.py must be in the same folder
 
-VERILOG_FILES = [ # RTL and testbench files needed for the interactive simulation.
-    "rtl/riscv_top.v", "rtl/fetch.v", "rtl/decode.v", "rtl/execute.v",
+VERILOG_FILES = [ # RTL and testbench files needed for the interactive pipeline simulation.
+    "rtl/riscv_pipe.v", "rtl/fetch.v", "rtl/decode.v", "rtl/execute.v",
     "rtl/memory_stage.v", "rtl/writeback.v", "rtl/rv32m_divider.v",
-    "tb/tb_quick.v",
+    "tb/tb_pipe_quick.v",
 ]
 
 def main(): # Collects assembly, assembles it, compiles, simulates, and opens the waveform.
@@ -65,7 +63,10 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
     print(f"-> wrote mem/quick_program.mem ({len(machine_code)} instructions)")
 
     print("\n----- COMPILING -----")
-    compile_cmd = ["iverilog", "-g2001", "-o", "quick_sim.vvp"] + VERILOG_FILES
+    compile_cmd = [
+        "iverilog", "-g2001", "-s", "tb_pipe_quick",
+        "-o", "quick_sim.vvp",
+    ] + VERILOG_FILES
     result = subprocess.run(compile_cmd, capture_output=True, text=True)
     if result.returncode != 0:
         print("COMPILE FAILED:")
@@ -116,7 +117,7 @@ def main(): # Collects assembly, assembles it, compiles, simulates, and opens th
                       "quick_program.vcd"):
             if os.path.exists(fname):
                 os.remove(fname)
-        print("Flushed. Ready for a fresh run -- just run 'python tools/run.py' again.")
+        print("Flushed. Ready for a fresh run -- just run 'py tools/run_pipe.py' again.")
     else:
         print("Kept as-is. Note: running again will overwrite these same filenames.")
 
